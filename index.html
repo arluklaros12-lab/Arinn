@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027 — A Letter For You</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --gold: #f5d08a;
+      --gold-deep: #c99746;
+      --rose: #f3a6b8;
+      --rose-deep: #c25c79;
+      --bg-dark: #070611;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #fdf8f2;
+      background-color: var(--bg-dark);
+    }
+
+    /* Animated Midnight-Violet / Rose / Gold Background */
+    .animated-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(194, 92, 121, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(245, 208, 138, 0.22), transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(98, 62, 168, 0.32), transparent 50%),
+        linear-gradient(135deg, #070612 0%, #160d29 42%, #241026 72%, #090814 100%);
+      background-size: 160% 160%;
+      animation: ambientShift 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientShift {
+      0% { background-position: 0% 20%; }
+      50% { background-position: 80% 60%; }
+      100% { background-position: 20% 95%; }
+    }
+
+    /* Interactive Canvas: Fireworks & Glowing Particles */
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Floating Hearts Layer */
+    #hearts-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -40px;
+      opacity: 0;
+      color: rgba(243, 166, 184, 0.55);
+      filter: drop-shadow(0 0 8px rgba(243, 166, 184, 0.45));
+      animation: floatUp linear forwards;
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.7) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.55;
+      }
+      80% {
+        opacity: 0.35;
+      }
+      100% {
+        transform: translateY(-112vh) translateX(var(--drift, 28px)) scale(1.15) rotate(var(--rot, 18deg));
+        opacity: 0;
+      }
+    }
+
+    /* Typography Helpers */
+    .font-display {
+      font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .font-serif-soft {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .font-handwriting {
+      font-family: 'Caveat', cursive;
+    }
+
+    .text-gold-shimmer {
+      background: linear-gradient(90deg, #f5d08a 0%, #fff6dc 30%, #f3a6b8 62%, #f5d08a 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 5.5s linear infinite;
+    }
+
+    @keyframes shimmer {
+      to { background-position: 220% center; }
+    }
+
+    /* 3D Glassmorphism Card */
+    .glass-3d {
+      background: linear-gradient(145deg, rgba(255, 250, 245, 0.11), rgba(255, 255, 255, 0.035));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(245, 208, 138, 0.28);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 0 40px rgba(243, 166, 184, 0.09);
+      transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    /* Stage Transitions */
+    .stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      overflow-y: auto;
+      opacity: 0;
+      transform: translateY(22px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 10;
+    }
+
+    .stage.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* ============================================================
+       3D ENVELOPE DESIGN & ANIMATION
+       ============================================================ */
+    .envelope-stage-wrap {
+      perspective: 1400px;
+    }
+
+    .envelope-float {
+      animation: gentleFloat 4.2s ease-in-out infinite;
+    }
+
+    .envelope-float.opening {
+      animation: none;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px) rotateX(3deg); }
+      50% { transform: translateY(-12px) rotateX(-2deg); }
+    }
+
+    .envelope-3d {
+      position: relative;
+      width: min(90vw, 370px);
+      height: 235px;
+      margin: 0 auto;
+      transform-style: preserve-3d;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #3b2330 0%, #241522 100%);
+      box-shadow:
+        0 30px 65px rgba(0, 0, 0, 0.62),
+        0 0 38px rgba(245, 208, 138, 0.14),
+        inset 0 0 0 1px rgba(245, 208, 138, 0.35);
+      cursor: pointer;
+    }
+
+    /* Cream letter peeking & sliding up */
+    .envelope-letter-sheet {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      height: 82%;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #fffdf9 0%, #f6ebdd 100%);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      color: #4c2d36;
+      transform: translateY(0);
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.32s, opacity 0.5s ease 0.85s;
+    }
+
+    .envelope-3d.opened .envelope-letter-sheet {
+      transform: translateY(-135px) scale(1.03);
+    }
+
+    /* Envelope Front Pocket (Left, Right, Bottom Triangles) */
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      border-radius: 16px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-front::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #4b2b39 0%, #2b1826 100%);
+      clip-path: polygon(0 0, 50% 54%, 0 100%);
+      border-left: 1px solid rgba(245, 208, 138, 0.25);
+    }
+
+    .envelope-front::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(225deg, #4a2a38 0%, #291724 100%);
+      clip-path: polygon(100% 0, 100% 100%, 50% 54%);
+    }
+
+    .envelope-bottom {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #3c2231 0%, #261420 100%);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      border-bottom: 1px solid rgba(245, 208, 138, 0.38);
+      pointer-events: none;
+    }
+
+    /* Envelope Top Flap */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58%;
+      z-index: 5;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), z-index 0.1s linear 0.35s;
+      backface-visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-flap-inner {
+      width: 100%;
+      height: 100%;
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+      background: linear-gradient(180deg, #5d3646 0%, #3a202f 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 96%);
+      box-shadow: inset 0 1px 0 rgba(245, 208, 138, 0.55);
+    }
+
+    .envelope-3d.opened .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Wax Heart Seal */
+    .wax-seal {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -44%);
+      z-index: 6;
+      width: 62px;
+      height: 62px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 28%, #f8d48c 0%, #d4963f 35%, #9f2940 88%);
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.55),
+        0 0 22px rgba(245, 208, 138, 0.42),
+        inset 0 2px 4px rgba(255, 255, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff6ea;
+      transition: transform 0.45s ease, opacity 0.38s ease;
+    }
+
+    .envelope-3d.opened .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -44%) scale(0.45);
+      pointer-events: none;
+    }
+
+    /* Typing Caret */
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.15em;
+      background: #f5d08a;
+      margin-left: 3px;
+      vertical-align: text-bottom;
+      animation: blinkCursor 0.85s steps(1) infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    /* Primary Glowing Button */
+    .btn-gold {
+      background: linear-gradient(135deg, #f7d89a 0%, #e7b56b 48%, #f2a4b6 100%);
+      color: #26121b;
+      box-shadow: 0 12px 32px rgba(245, 208, 138, 0.28);
+      transition: transform 0.22s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 16px 38px rgba(245, 208, 138, 0.38);
+    }
+
+    .btn-gold:active {
+      transform: scale(0.97);
+    }
+
+    /* Custom Scrollbar for inner stages */
+    .stage::-webkit-scrollbar {
+      width: 6px;
+    }
+    .stage::-webkit-scrollbar-thumb {
+      background: rgba(245, 208, 138, 0.25);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Layers -->
+  <div class="animated-bg" aria-hidden="true"></div>
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+  <div id="hearts-layer" aria-hidden="true"></div>
+
+  <!-- Main Viewport Container -->
+  <main class="relative w-full min-h-screen overflow-hidden">
+
+    <!-- ============================================================
+         HALAMAN 1A: OPENING (AMPLOP SURAT 3D)
+         ============================================================ -->
+    <section id="stage-opening" class="stage active" aria-label="Opening amplop surat 3D">
+      <div class="w-full max-w-lg text-center flex flex-col items-center">
+        <p class="text-xs sm:text-sm uppercase tracking-[0.26em] text-rose-200/85 mb-2.5">
+          Untuk seseorang yang paling berharga...
+        </p>
+
+        <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-gold-shimmer leading-tight mb-9 drop-shadow-lg">
+          Happy New Year 2027
+        </h1>
+
+        <div class="envelope-stage-wrap w-full mb-9">
+          <div id="envelope-float" class="envelope-float">
+            <div id="envelope-3d" class="envelope-3d" role="button" tabindex="0" aria-label="Amplop surat tahun baru, ketuk untuk membuka">
+              <!-- Inner Letter Sheet -->
+              <div class="envelope-letter-sheet">
+                <span class="text-[11px] uppercase tracking-[0.24em] text-rose-500/80 mb-1">Special Note</span>
+                <p class="font-handwriting text-3xl text-rose-900 font-semibold leading-none">For You, Sayanggg</p>
+                <p class="font-serif-soft italic text-sm text-stone-500 mt-2">Happy New Year 2027 🤍</p>
+              </div>
+
+              <!-- Pocket Layers -->
+              <div class="envelope-front"></div>
+              <div class="envelope-bottom"></div>
+
+              <!-- Top Flap -->
+              <div class="envelope-flap">
+                <div class="envelope-flap-inner"></div>
+              </div>
+
+              <!-- Wax Seal -->
+              <div class="wax-seal" aria-hidden="true">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-open-letter" type="button" class="btn-gold rounded-full px-9 py-4 text-sm sm:text-base font-bold tracking-wide">
+          Buka Suratnya 💌
+        </button>
+
+        <p class="mt-5 text-[11px] text-rose-100/50 tracking-widest uppercase">
+          Ketuk layar untuk menyalakan kembang api
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         HALAMAN 1B: ISI UCAPAN (SURAT 3D + TYPING EFFECT)
+         ============================================================ -->
+    <section id="stage-letter" class="stage" aria-label="Surat ucapan romantis tahun baru">
+      <div class="w-full max-w-2xl my-auto py-8">
+        <div id="letter-card" class="glass-3d rounded-[28px] p-6 sm:p-10 md:p-12">
+          <!-- Header Badge -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-5 border-b border-amber-200/20">
+            <span class="inline-flex items-center gap-2 rounded-full bg-amber-200/15 border border-amber-200/35 px-4 py-1.5 text-xs sm:text-sm font-semibold text-amber-100">
+              Happy New Year 2027 ✨
+            </span>
+            <button
+              id="btn-skip-typing"
+              type="button"
+              class="text-xs text-rose-200/80 hover:text-amber-200 underline underline-offset-4 transition-colors"
+            >
+              Lewati efek ketik
+            </button>
+          </div>
+
+          <!-- Typing Letter Content -->
+          <div class="min-h-[250px] sm:min-h-[270px]">
+            <p class="font-handwriting text-3xl sm:text-4xl text-amber-200 mb-4">Untuk kamuuu,</p>
+            <div
+              id="typed-letter"
+              class="text-[15px] sm:text-[17px] leading-[1.85] text-rose-50/95 font-light whitespace-pre-line"
+            ></div>
+            <span id="typing-cursor" class="typing-cursor" aria-hidden="true"></span>
+          </div>
+
+          <!-- Action Footer -->
+          <div id="letter-actions" class="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 opacity-0 translate-y-3 pointer-events-none transition-all duration-700">
+            <p class="font-handwriting text-2xl text-rose-200/90">
+              — selalu sayang kamuuu 🤍
+            </p>
+            <button
+              id="btn-to-reply"
+              type="button"
+              class="btn-gold w-full sm:w-auto rounded-full px-8 py-3.5 text-sm sm:text-base font-bold"
+            >
+              Lanjut ke Balasan 💗
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         HALAMAN 2: FORM BALASAN WHATSAPP
+         ============================================================ -->
+    <section id="stage-reply" class="stage" aria-label="Halaman balasan WhatsApp">
+      <div class="w-full max-w-xl my-auto py-8">
+        <div class="mb-4">
+          <button
+            id="btn-back-letter"
+            type="button"
+            class="inline-flex items-center gap-1.5 text-xs sm:text-sm text-amber-100/80 hover:text-amber-200 transition-colors"
+          >
+            <span>←</span>
+            <span>Baca surat lagi</span>
+          </button>
+        </div>
+
+        <div id="reply-card" class="glass-3d rounded-[28px] p-6 sm:p-9">
+          <div class="text-center mb-7">
+            <h2 class="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-gold-shimmer mb-3">
+              SEKARANG GILIRAN KAMU 💗
+            </h2>
+            <p class="text-sm sm:text-[15px] text-rose-100/85 leading-relaxed max-w-md mx-auto">
+              akuuu udahh ceritain isi hati akuuu, sekarang akuuu mauu tauu apa yang mauu kamuuu sampeinn ke akuuu.
+            </p>
+          </div>
+
+          <form id="reply-form" novalidate class="space-y-5">
+            <!-- Auto-resize Textarea -->
+            <div>
+              <label for="reply-input" class="sr-only">Tulis balasan kamu</label>
+              <textarea
+                id="reply-input"
+                rows="3"
+                placeholder="tulis balasan kamuuu di siniii sayangg..."
+                class="w-full rounded-2xl bg-black/35 border border-amber-200/25 px-4 py-3.5 text-sm sm:text-base text-amber-50 placeholder:text-rose-100/45 focus:outline-none focus:border-amber-200/70 focus:ring-2 focus:ring-amber-200/20 transition-all resize-none overflow-hidden leading-relaxed"
+              ></textarea>
+
+              <div class="flex items-center justify-between mt-2 px-1">
+                <p id="reply-error" class="text-xs text-rose-300 min-h-[18px] font-medium" role="alert"></p>
+                <span id="char-counter" class="text-xs text-amber-100/65 tabular-nums">0 karakter</span>
+              </div>
+            </div>
+
+            <!-- Live Preview Pesan WhatsApp -->
+            <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-4">
+              <p class="text-[11px] uppercase tracking-[0.18em] text-amber-200/80 mb-2 font-semibold">
+                Preview Pesan WhatsApp
+              </p>
+              <div
+                id="message-preview"
+                class="text-xs sm:text-sm text-rose-50/85 whitespace-pre-line leading-relaxed"
+              ></div>
+            </div>
+
+            <!-- Submit Button -->
+            <button
+              type="submit"
+              class="btn-gold w-full rounded-full py-4 px-6 text-sm sm:text-base font-bold tracking-wide flex items-center justify-center gap-2"
+            >
+              <span>KIRIM BALASAN ❤️</span>
+            </button>
+          </form>
+
+          <p class="text-center text-[11px] text-rose-100/50 mt-5">
+            Pesan akan terbuka otomatis di WhatsApp. Kamu tinggal menekan tombol kirim.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =====================================================================
+     * KONFIGURASI UTAMA
+     * ===================================================================== */
+    const WHATSAPP_NUMBER = "6285732558785";
+
+    const LETTER_TEXT = `sayangg akuuu cumann mauu bilangg terimakasihh yaaa udahh mauu temeninn akuu sampee di titik inii, makasii jugaa udahh jadii bagian dari cerita hidup akuuu di tahunn inii. akuuu tauu selama inii kitaa pasti banyakk kurangnyaa, kadangg berantemm, salingg egoiss, bahkan mungkin ada kataa kataa akuu yang bikin kamuu sakitt hatiii. maaff yaa sayanggkuu. di tahunn yang baruu inii akuuu berharapp kitaa bisaa jadii lebihh baikk lagii, lebihh salingg ngertii, lebihh sabarr, dan ga gampang nyerahh satu sama lainnn. akuuu masii mauu jalaninn banyakk ceritaa barengg kamuu, mauu ngerasain senengg dan sedihh barengg kamuu. semogaa di tahunn inii kamuu selaluu dikasihh kebahagiaann, kesehatan, dan semuaa hal baikk yang kamuu mauu. jangan pernahh ngerasaa sendirii yaaa, karnaa selamaa akuu masii di sinii, akuuu bakal usahain buat selaluu ada buat kamuuu. happy new yearr sayanggkuu, i love youuu banyak banyakk 🤍`;
+
+    /* =====================================================================
+     * REFERENSI ELEMEN DOM
+     * ===================================================================== */
+    const stageOpening = document.getElementById("stage-opening");
+    const stageLetter = document.getElementById("stage-letter");
+    const stageReply = document.getElementById("stage-reply");
+
+    const envelopeFloat = document.getElementById("envelope-float");
+    const envelope3d = document.getElementById("envelope-3d");
+    const btnOpenLetter = document.getElementById("btn-open-letter");
+
+    const typedLetterEl = document.getElementById("typed-letter");
+    const typingCursor = document.getElementById("typing-cursor");
+    const btnSkipTyping = document.getElementById("btn-skip-typing");
+    const letterActions = document.getElementById("letter-actions");
+    const btnToReply = document.getElementById("btn-to-reply");
+
+    const btnBackLetter = document.getElementById("btn-back-letter");
+    const replyForm = document.getElementById("reply-form");
+    const replyInput = document.getElementById("reply-input");
+    const replyError = document.getElementById("reply-error");
+    const charCounter = document.getElementById("char-counter");
+    const messagePreview = document.getElementById("message-preview");
+
+    /* =====================================================================
+     * TRANSISI HALAMAN
+     * ===================================================================== */
+    function switchStage(targetStage) {
+      [stageOpening, stageLetter, stageReply].forEach((stage) => {
+        stage.classList.toggle("active", stage === targetStage);
+      });
+      targetStage.scrollTop = 0;
+    }
+
+    /* =====================================================================
+     * ANIMASI AMPLOP 3D & EFEK MENGETIK
+     * ===================================================================== */
+    let envelopeOpened = false;
+    let typingTimer = null;
+    let typingIndex = 0;
+    let typingFinished = false;
+
+    function finishTyping() {
+      clearTimeout(typingTimer);
+      typingFinished = true;
+      typedLetterEl.textContent = LETTER_TEXT;
+      typingCursor.style.display = "none";
+      btnSkipTyping.style.display = "none";
+      letterActions.classList.remove("opacity-0", "translate-y-3", "pointer-events-none");
+    }
+
+    function startTypingEffect() {
+      clearTimeout(typingTimer);
+      typingIndex = 0;
+      typingFinished = false;
+      typedLetterEl.textContent = "";
+      typingCursor.style.display = "inline-block";
+      btnSkipTyping.style.display = "inline-block";
+      letterActions.classList.add("opacity-0", "translate-y-3", "pointer-events-none");
+
+      function typeNext() {
+        if (typingFinished) return;
+        if (typingIndex < LETTER_TEXT.length) {
+          const char = LETTER_TEXT.charAt(typingIndex);
+          typedLetterEl.textContent += char;
+          typingIndex++;
+
+          let delay = 28 + Math.random() * 24;
+          if (char === "\n") delay = 220;
+          else if (char === "." || char === "!") delay = 170;
+          else if (char === ",") delay = 110;
+
+          typingTimer = setTimeout(typeNext, delay);
+        } else {
+          finishTyping();
+        }
+      }
+
+      typingTimer = setTimeout(typeNext, 260);
+    }
+
+    function openEnvelopeSequence() {
+      if (envelopeOpened) return;
+      envelopeOpened = true;
+      btnOpenLetter.disabled = true;
+      btnOpenLetter.classList.add("opacity-70");
+
+      envelopeFloat.classList.add("opening");
+      envelope3d.classList.add("opened");
+
+      // Extra celebratory firework bursts
+      launchFirework(window.innerWidth * 0.3, window.innerHeight * 0.25);
+      setTimeout(() => launchFirework(window.innerWidth * 0.7, window.innerHeight * 0.22), 250);
+
+      setTimeout(() => {
+        switchStage(stageLetter);
+        startTypingEffect();
+      }, 1150);
+    }
+
+    btnOpenLetter.addEventListener("click", openEnvelopeSequence);
+    envelope3d.addEventListener("click", openEnvelopeSequence);
+    envelope3d.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openEnvelopeSequence();
+      }
+    });
+
+    btnSkipTyping.addEventListener("click", finishTyping);
+    btnToReply.addEventListener("click", () => {
+      switchStage(stageReply);
+      launchFirework(window.innerWidth * 0.5, window.innerHeight * 0.2);
+      setTimeout(() => replyInput.focus(), 450);
+    });
+
+    btnBackLetter.addEventListener("click", () => {
+      switchStage(stageLetter);
+    });
+
+    /* =====================================================================
+     * FORM BALASAN WHATSAPP (AUTO-RESIZE, COUNTER, LIVE PREVIEW)
+     * ===================================================================== */
+    function buildFullMessage(userText) {
+      const content = userText && userText.trim().length > 0
+        ? userText.trim()
+        : "[ISI BALASAN]";
+
+      return `Haiii sayanggg, ini balasan aku buat kamuuu ❤️\n\n${content}\n\nHappy New Year juga sayanggg! Aku sayang kamuuu 🤍`;
+    }
+
+    function updateReplyUI() {
+      const value = replyInput.value;
+
+      // Auto-resize textarea
+      replyInput.style.height = "auto";
+      replyInput.style.height = Math.min(replyInput.scrollHeight, 240) + "px";
+
+      // Character counter
+      charCounter.textContent = `${value.length} karakter`;
+
+      // Clear validation error when typing
+      if (value.trim().length > 0) {
+        replyError.textContent = "";
+      }
+
+      // Live preview
+      messagePreview.textContent = buildFullMessage(value);
+    }
+
+    replyInput.addEventListener("input", updateReplyUI);
+    updateReplyUI();
+
+    replyForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = replyInput.value.trim();
+
+      if (!text) {
+        replyError.textContent = "tulis dulu yaa balasan kamuuu sayangg...";
+        replyInput.focus();
+        return;
+      }
+
+      const fullMessage = buildFullMessage(text);
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(fullMessage)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    /* =====================================================================
+     * EFEK 3D TILT HALUS PADA DESKTOP
+     * ===================================================================== */
+    function applyTilt(el) {
+      if (!el) return;
+      el.addEventListener("mousemove", (e) => {
+        if (window.innerWidth < 768) return;
+        const rect = el.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        el.style.transform = `perspective(1200px) rotateY(${x * 5}deg) rotateX(${-y * 5}deg)`;
+      });
+      el.addEventListener("mouseleave", () => {
+        el.style.transform = "perspective(1200px) rotateY(0deg) rotateX(0deg)";
+      });
+    }
+
+    applyTilt(document.getElementById("letter-card"));
+    applyTilt(document.getElementById("reply-card"));
+
+    /* =====================================================================
+     * FLOATING HEARTS
+     * ===================================================================== */
+    const heartsLayer = document.getElementById("hearts-layer");
+
+    function spawnFloatingHeart() {
+      const heart = document.createElement("span");
+      heart.className = "floating-heart";
+      heart.textContent = Math.random() > 0.35 ? "♥" : "♡";
+
+      const size = 12 + Math.random() * 14;
+      const duration = 9 + Math.random() * 7;
+      const drift = (Math.random() - 0.5) * 80;
+      const rot = (Math.random() - 0.5) * 40;
+
+      heart.style.left = `${Math.random() * 100}%`;
+      heart.style.fontSize = `${size}px`;
+      heart.style.animationDuration = `${duration}s`;
+      heart.style.setProperty("--drift", `${drift}px`);
+      heart.style.setProperty("--rot", `${rot}deg`);
+
+      heartsLayer.appendChild(heart);
+      setTimeout(() => heart.remove(), duration * 1000 + 200);
+    }
+
+    setInterval(spawnFloatingHeart, 950);
+
+    /* =====================================================================
+     * CANVAS INTERAKTIF: STARS / GLOWING PARTICLES & FIREWORKS
+     * ===================================================================== */
+    const canvas = document.getElementById("sky-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let fireworks = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(95, Math.floor((canvas.width * canvas.height) / 14000));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.9 + 0.5,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.008 + Math.random() * 0.018,
+        driftY: -0.06 - Math.random() * 0.1
+      }));
+    }
+
+    function launchFirework(x, y) {
+      const palette = ["#f5d08a", "#fff2cc", "#f3a6b8", "#ffcad6", "#d8b4fe"];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      const count = 30;
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+        const speed = 1.2 + Math.random() * 3.2;
+        fireworks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.012 + Math.random() * 0.012,
+          radius: 1.5 + Math.random() * 1.4,
+          color
+        });
+      }
+    }
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Glowing Stars / Particles
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.phase += p.speed;
+        p.y += p.driftY;
+        if (p.y < -10) {
+          p.y = canvas.height + 10;
+          p.x = Math.random() * canvas.width;
+        }
+        const opacity = 0.18 + Math.abs(Math.sin(p.phase)) * 0.65;
+        ctx.fillStyle = `rgba(255, 240, 206, ${opacity})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Firework Sparks
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const f = fireworks[i];
+        f.x += f.vx;
+        f.y += f.vy;
+        f.vx *= 0.985;
+        f.vy = f.vy * 0.985 + 0.032;
+        f.alpha -= f.decay;
+
+        if (f.alpha <= 0.01) {
+          fireworks.splice(i, 1);
+          continue;
+        }
+
+        ctx.globalAlpha = f.alpha;
+        ctx.fillStyle = f.color;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(animateCanvas);
+    }
+
+    // Periodic gentle fireworks
+    setInterval(() => {
+      const x = window.innerWidth * (0.15 + Math.random() * 0.7);
+      const y = window.innerHeight * (0.12 + Math.random() * 0.35);
+      launchFirework(x, y);
+    }, 3400);
+
+    // Click anywhere on background to launch fireworks
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("button, textarea, form, .envelope-3d, #letter-card, #reply-card")) return;
+      launchFirework(e.clientX, e.clientY);
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("load", () => {
+      resizeCanvas();
+      animateCanvas();
+      spawnFloatingHeart();
+      setTimeout(() => launchFirework(window.innerWidth * 0.25, window.innerHeight * 0.26), 450);
+      setTimeout(() => launchFirework(window.innerWidth * 0.75, window.innerHeight * 0.22), 1050);
+    });
+  </script>
+</body>
+</html>
